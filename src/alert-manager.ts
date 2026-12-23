@@ -31,6 +31,10 @@ export class HealthAlertManager {
   }
 
   public evaluateEvent(event: AgentInvocationEvent): TelemetryAlert | null {
+    // Edge case: latency exactly at the threshold must not trigger an alert
+    if (event.durationMs === this.thresholds.maxLatencyMs) {
+      return null;
+    }
     if (event.durationMs > this.thresholds.maxLatencyMs) {
       const alert: TelemetryAlert = {
         agentId: event.agentId,
@@ -46,6 +50,9 @@ export class HealthAlertManager {
   }
 
   public evaluateAgentBatch(agentId: string, events: AgentInvocationEvent[]): TelemetryAlert | null {
+    // Edge case: empty batch should be a no-op rather than triggering a 0% success alert
+    if (events.length === 0) return null;
+
     const agentEvents = events.filter((e) => e.agentId === agentId);
     if (agentEvents.length === 0) return null;
 
