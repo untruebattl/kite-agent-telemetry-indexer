@@ -33,5 +33,8 @@ const sampleEvents: AgentInvocationEvent[] = [
 
 sampleEvents.forEach((e) => indexer.recordEvent(e));
 
+const serializeMetrics = (value: unknown): string =>
+  JSON.stringify(value, (_key, v) => (typeof v === 'bigint' ? v.toString() : v), 2);
+
 const metrics = indexer.getMetrics();
-console.log('📊 Current Kite Agent Metrics:', JSON.stringify(metrics, (k, v) => typeof v === 'bigint' ? v.toString() : v, 2));
+console.log('📊 Current Kite Agent Metrics:', serializeMetrics(metrics));
