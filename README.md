@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://gokite.ai"><img src="https://img.shields.io/badge/Blockchain-Kite%20Testnet%20(2368)-06b6d4?style=for-the-badge&logo=ethereum" alt="Kite Testnet" /></a>
-  <a href="https://github.com/wevm/viem"><img src="https://img.shields.io/badge/Web3%20Engine-Viem%202.x-8b5cf6?style=for-the-badge" alt="Viem Engine" /></a>
+  <a href="https://github.com/wevm/viem"><img src="https://img.shields.io/badge/Web3%20Engine-Viem%202.x-8b5cf6?style=for-the-badge&logo=viem" alt="Viem Engine" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/Language-TypeScript%205.x-3178c6?style=for-the-badge&logo=typescript" alt="TypeScript" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-10b981?style=for-the-badge" alt="Apache 2.0" /></a>
 </p>
@@ -81,6 +81,19 @@ npx tsx src/cli.ts
 
 ```bash
 npm test
+```
+
+#### What the Tests Cover
+
+- **Zero-deduction invariant**: faulted invocations (upstream HTTP `502`/`504`) settle a `pieUSD` debit of exactly `0`.
+- **Nonce replay prevention**: duplicate 32-byte nonces are rejected and never double-counted in telemetry aggregates.
+- **EIP-3009 domain separator**: the derived separator matches the official Kite Testnet (`2368`) `pieUSD` domain.
+- **Aggregation edge cases**: empty event batches and zero-latency samples produce well-defined averages instead of `NaN`.
+
+To run a single file, pass it directly to the test runner:
+
+```bash
+npx tsx --test test/indexer.test.ts
 ```
 
 ---
