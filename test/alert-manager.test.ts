@@ -3,7 +3,21 @@ import assert from 'node:assert';
 import { HealthAlertManager } from '../src/alert-manager.js';
 import { AgentInvocationEvent } from '../src/types.js';
 
+/**
+ * Unit tests for {@link HealthAlertManager} SLA evaluation.
+ *
+ * Covers two alert paths:
+ * - Per-event latency breaches against `maxLatencyMs` (HIGH_LATENCY).
+ * - Agent batch success-rate drops below `minSuccessRate` (LOW_SUCCESS_RATE).
+ */
 describe('HealthAlertManager', () => {
+  /**
+   * Builds a deterministic invocation event for alert evaluation tests.
+   *
+   * @param durationMs - Invocation latency in milliseconds.
+   * @param status - Settlement status; defaults to `'settled'`.
+   * @returns A mock {@link AgentInvocationEvent} for the fixed test agent and caller.
+   */
   const createMockEvent = (durationMs: number, status: 'settled' | 'reverted' = 'settled'): AgentInvocationEvent => ({
     agentId: 'agent-auditor-1',
     caller: '0x1111111111111111111111111111111111111111',
@@ -16,6 +30,11 @@ describe('HealthAlertManager', () => {
     status,
   });
 
+  /**
+   * Verifies that an event within the latency SLA returns `null`, while an
+   * event above `maxLatencyMs` emits a HIGH_LATENCY alert carrying the observed
+   * latency and is recorded by the manager.
+   */
   it('triggers alert when latency breaches SLA threshold', () => {
     const manager = new HealthAlertManager({ maxLatencyMs: 1500 });
     const normalEvent = createMockEvent(800);
@@ -30,6 +49,10 @@ describe('HealthAlertManager', () => {
     assert.strictEqual(manager.getAlerts().length, 1);
   });
 
+  /**
+   * Verifies that an agent batch with 1 of 3 events settled (≈0.33 success rate)
+   * falls below the 0.8 SLA and emits a LOW_SUCCESS_RATE alert.
+   */
   it('triggers alert when agent batch success rate drops below SLA', () => {
     const manager = new HealthAlertManager({ minSuccessRate: 0.8 });
     const batch: AgentInvocationEvent[] = [
