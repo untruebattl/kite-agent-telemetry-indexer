@@ -30,6 +30,22 @@ const SUPPORTED_STATUSES: ReadonlyArray<AgentInvocationEvent['status']> = [
   'zero_deduction_aborted',
 ];
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isHexString(value: unknown, pattern: RegExp): value is string {
+  return typeof value === 'string' && pattern.test(value);
+}
+
+function isNonNegativeFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+function isNonNegativeBigInt(value: unknown): value is bigint {
+  return typeof value === 'bigint' && value >= 0n;
+}
+
 export function isValidAgentInvocationEvent(
   event: unknown,
 ): event is AgentInvocationEvent {
@@ -39,24 +55,20 @@ export function isValidAgentInvocationEvent(
 
   const candidate = event as Partial<AgentInvocationEvent>;
 
-  if (typeof candidate.agentId !== 'string' || candidate.agentId.trim().length === 0) {
+  if (!isNonEmptyString(candidate.agentId)) {
     return false;
   }
 
-  if (typeof candidate.caller !== 'string' || !HEX_ADDRESS_PATTERN.test(candidate.caller)) {
+  if (!isHexString(candidate.caller, HEX_ADDRESS_PATTERN)) {
+    return false;
+  }
+
+  if (!isHexString(candidate.facilitatorTxHash, HEX_HASH_PATTERN)) {
     return false;
   }
 
   if (
-    typeof candidate.facilitatorTxHash !== 'string' ||
-    !HEX_HASH_PATTERN.test(candidate.facilitatorTxHash)
-  ) {
-    return false;
-  }
-
-  if (
-    typeof candidate.settledAmount !== 'string' ||
-    candidate.settledAmount.trim().length === 0 ||
+    !isNonEmptyString(candidate.settledAmount) ||
     Number.isNaN(Number(candidate.settledAmount))
   ) {
     return false;
@@ -69,23 +81,15 @@ export function isValidAgentInvocationEvent(
     return false;
   }
 
-  if (typeof candidate.blockNumber !== 'bigint' || candidate.blockNumber < 0n) {
+  if (!isNonNegativeBigInt(candidate.blockNumber)) {
     return false;
   }
 
-  if (
-    typeof candidate.timestamp !== 'number' ||
-    !Number.isFinite(candidate.timestamp) ||
-    candidate.timestamp < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.timestamp)) {
     return false;
   }
 
-  if (
-    typeof candidate.durationMs !== 'number' ||
-    !Number.isFinite(candidate.durationMs) ||
-    candidate.durationMs < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.durationMs)) {
     return false;
   }
 
@@ -106,39 +110,23 @@ export function isValidIndexerMetrics(metrics: unknown): metrics is IndexerMetri
 
   const candidate = metrics as Partial<IndexerMetrics>;
 
-  if (
-    typeof candidate.totalInvocations !== 'number' ||
-    !Number.isFinite(candidate.totalInvocations) ||
-    candidate.totalInvocations < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.totalInvocations)) {
     return false;
   }
 
-  if (
-    typeof candidate.totalVolumePieUSD !== 'number' ||
-    !Number.isFinite(candidate.totalVolumePieUSD) ||
-    candidate.totalVolumePieUSD < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.totalVolumePieUSD)) {
     return false;
   }
 
-  if (
-    typeof candidate.averageLatencyMs !== 'number' ||
-    !Number.isFinite(candidate.averageLatencyMs) ||
-    candidate.averageLatencyMs < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.averageLatencyMs)) {
     return false;
   }
 
-  if (
-    typeof candidate.activeAgentsCount !== 'number' ||
-    !Number.isFinite(candidate.activeAgentsCount) ||
-    candidate.activeAgentsCount < 0
-  ) {
+  if (!isNonNegativeFiniteNumber(candidate.activeAgentsCount)) {
     return false;
   }
 
-  if (typeof candidate.lastIndexedBlock !== 'bigint' || candidate.lastIndexedBlock < 0n) {
+  if (!isNonNegativeBigInt(candidate.lastIndexedBlock)) {
     return false;
   }
 
