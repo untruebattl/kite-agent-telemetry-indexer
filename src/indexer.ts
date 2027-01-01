@@ -12,10 +12,11 @@ export class AgentTelemetryIndexer {
   }
 
   public getMetrics(): IndexerMetrics {
-    const totalVolume = this.events.reduce(
-      (acc, curr) => acc + parseFloat(curr.settledAmount),
-      0
-    );
+    const validAmounts = this.events
+      .map((e) => parseFloat(e.settledAmount))
+      .filter((amount) => Number.isFinite(amount) && amount >= 0);
+
+    const totalVolume = validAmounts.reduce((acc, curr) => acc + curr, 0);
     const avgLatency = this.events.length
       ? this.events.reduce((acc, curr) => acc + curr.durationMs, 0) / this.events.length
       : 0;
